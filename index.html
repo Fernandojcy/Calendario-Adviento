@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestro Calendario de Adviento 🌸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rosa-fondo: #fff0f5;
+      --rosa-claro: #ffe4ee;
+      --rosa-medio: #ff9ebb;
+      --rosa-intenso: #ff4d88;
+      --rosa-oscuro: #c9184a;
+      --dorado: #f4a261;
+      --blanco: #ffffff;
+      --sombra: 0 10px 25px rgba(255, 77, 136, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: radial-gradient(circle at top left, #ffd6e5, #fff5f8 45%, #ffe3ec 100%);
+      color: #590d22;
+      min-height: 100vh;
+      padding: 25px 15px 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Decoración floral flotante de fondo */
+    .bg-flowers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floating-flower {
+      position: absolute;
+      opacity: 0.22;
+      animation: floatSlow 10s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(8deg); }
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 35px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--rosa-medio);
+      border-radius: 28px;
+      padding: 28px 20px;
+      box-shadow: var(--sombra);
+    }
+
+    .floral-banner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.3rem, 5vw, 3.6rem);
+      color: var(--rosa-oscuro);
+      text-shadow: 1px 2px 0px rgba(255, 158, 187, 0.5);
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: #800f2f;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 0.88rem;
+    }
+
+    .badge {
+      background: var(--rosa-claro);
+      border: 1px solid var(--rosa-medio);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--rosa-oscuro);
+    }
+
+    /* Cuadrícula del calendario */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 18px;
+    }
+
+    .day-card {
+      background: linear-gradient(145deg, #ffffff, #ffe6ef);
+      border: 2px solid var(--rosa-medio);
+      border-radius: 22px;
+      padding: 22px 15px;
+      min-height: 175px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+      box-shadow: 0 6px 16px rgba(201, 24, 74, 0.1);
+      overflow: hidden;
+    }
+
+    .day-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 14px 28px rgba(255, 77, 136, 0.25);
+      border-color: var(--rosa-intenso);
+    }
+
+    .day-card.locked {
+      opacity: 0.78;
+      background: linear-gradient(145deg, #fff7fa, #ffeef4);
+    }
+
+    .day-card.locked:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(201, 24, 74, 0.12);
+    }
+
+    .day-card.opened {
+      background: linear-gradient(145deg, #ffd6e5, #ffb3cc);
+      border-color: var(--rosa-intenso);
+    }
+
+    .day-number {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.7rem;
+      font-weight: 700;
+      color: var(--rosa-oscuro);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .day-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--rosa-intenso);
+    }
+
+    .corner-flower {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      opacity: 0.85;
+    }
+
+    .top-right { top: 8px; right: 8px; }
+    .bottom-left { bottom: 8px; left: 8px; }
+
+    /* Estilo especial Día 1 */
+    .day-1 {
+      border: 2.5px solid #ff4d88;
+      background: linear-gradient(145deg, #fff0f6, #ffd1e3);
+    }
+
+    /* Estilo especial Día 12 (Cumplemes 12 de febrero) */
+    .day-12 {
+      background: linear-gradient(135deg, #ff758f, #ff4d88, #ff8fa3);
+      border: 3px solid #fff0f5;
+      box-shadow: 0 0 22px rgba(255, 77, 136, 0.45);
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+
+    .day-12 .day-number,
+    .day-12 .day-label {
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(128, 15, 47, 0.35);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 77, 136, 0.4); }
+      50% { box-shadow: 0 0 30px rgba(255, 77, 136, 0.75); }
+    }
+
+    .day-25 {
+		grid-column: 1 / -1;
+		min-height: 220px;
+		background: linear-gradient(145deg, #fff0f6, #ffd6e5);
+		border: 3px dashed var(--rosa-intenso);
+		border-radius: 26px;
+		box-shadow: var(--sombra);
+	}
+
+	.day-25 .day-number {
+		font-size: 3.4rem;
+	}
+
+    .day-25.locked {
+      opacity: 0.85;
+      background: linear-gradient(145deg, #fff7fa, #ffe6ef);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(89, 13, 34, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fff0f5 100%);
+      border: 3px solid var(--rosa-medio);
+      border-radius: 30px;
+      max-width: 480px;
+      width: 100%;
+      padding: 28px 24px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes popUp {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: var(--rosa-claro);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--rosa-oscuro);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .close-btn:hover {
+      background: var(--rosa-medio);
+      color: white;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      background: var(--rosa-intenso);
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.3rem;
+      color: var(--rosa-oscuro);
+      margin-bottom: 14px;
+    }
+
+    .modal-photo {
+      width: 100%;
+      max-height: 330px;
+      object-fit: cover;
+      border-radius: 18px;
+      border: 4px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(201, 24, 74, 0.2);
+      margin-bottom: 16px;
+    }
+
+    .modal-text {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: #590d22;
+      font-weight: 600;
+      padding: 0 6px;
+    }
+
+    .coupon-box {
+      border: 2.5px dashed var(--rosa-intenso);
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin: 12px 0;
+      position: relative;
+    }
+
+    .coupon-header {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--rosa-intenso);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .coupon-body {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--rosa-oscuro);
+      margin-bottom: 10px;
+    }
+
+    .coupon-footer {
+      font-size: 0.82rem;
+      color: #800f2f;
+    }
+
+    @media (max-width: 500px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .day-card {
+        min-height: 145px;
+        padding: 16px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Flores decorativas de fondo -->
+  <div class="bg-flowers" id="bgFlowers"></div>
+
+  <div class="container">
+    <header>
+      <div class="floral-banner" id="headerFlowers"></div>
+      <h1>Nuestro Calendario de Adviento</h1>
+      <p class="subtitle">Una sorpresa cada día de diciembre: recuerdos y mucho amor 💕</p>
+      <div class="legend">
+        <span class="badge">💖 12 de Febrero</span>
+        <span class="badge">🔒 Se abre día por día</span>
+		<span class="badge">🔒 NO ABRIR REGALO HASTA EL 25 🔒</span>
+      </div>
+    </header>
+
+    <main class="grid" id="calendarGrid"></main>
+  </div>
+
+  <!-- Ventana Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card" id="modalCard">
+      <button class="close-btn" id="closeModal" aria-label="Cerrar">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // Ponlo en `false` para que cada día se desbloquee únicamente en su fecha de diciembre
+    const MODO_PRUEBA = false;
+
+    function isDayUnlocked(dayNumber) {
+      if (MODO_PRUEBA) return true;
+      const today = new Date();
+      const month = today.getMonth(); // 11 = Diciembre en JavaScript
+      const date = today.getDate();
+
+      if (month < 11) return false; // Antes de diciembre
+      if (month > 11) return true;  // Después de diciembre
+      return date >= dayNumber;     // En diciembre, solo días <= fecha actual
+    }
+
+    // SVGs personalizados de Gerbera (su flor favorita) y Tulipán
+    const gerberaSVG = (color = "#ff4d88", center = "#ffd166") => `
+      <svg viewBox="0 0 100 100" width="100%" height="100%">
+        <g transform="translate(50,50)">
+          ${Array.from({ length: 16 }).map((_, i) => `
+            <ellipse cx="0" cy="-28" rx="7" ry="20" fill="${color}" transform="rotate(${i * 22.5})" opacity="0.9"/>
+          `).join('')}
+          ${Array.from({ length: 16 }).map((_, i) => `
+            <ellipse cx="0" cy="-20" rx="5" ry="14" fill="#ff8fa3" transform="rotate(${i * 22.5 + 11.25})"/>
+          `).join('')}
+          <circle cx="0" cy="0" r="11" fill="#590d22"/>
+          <circle cx="0" cy="0" r="7" fill="${center}"/>
+        </g>
+      </svg>
+    `;
+
+    const tulipSVG = (color = "#ff758f") => `
+      <svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M48 52 L48 92 M48 75 Q32 65 28 52 Q42 58 48 70 M48 72 Q65 62 70 48 Q56 55 48 68" stroke="#52b788" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M30 22 C30 42, 36 54, 50 54 C64 54, 70 42, 70 22 C63 30, 56 26, 50 16 C44 26, 37 30, 30 22 Z" fill="${color}"/>
+        <path d="M40 20 C43 32, 46 44, 50 54 C54 44, 57 32, 60 20 C55 24, 52 18, 50 13 C48 18, 45 24, 40 20 Z" fill="#ffb3c6" opacity="0.75"/>
+      </svg>
+    `;
+
+    // Flores en el encabezado
+    document.getElementById("headerFlowers").innerHTML = `
+      <div style="width:38px;height:38px;">${tulipSVG("#ff4d88")}</div>
+      <div style="width:46px;height:46px;">${gerberaSVG("#ff4d88")}</div>
+      <div style="width:38px;height:38px;">${tulipSVG("#ff8fa3")}</div>
+    `;
+
+    // Flores flotantes decorativas
+    const bgContainer = document.getElementById("bgFlowers");
+    const positions = [
+      { top: "6%", left: "4%", size: 65, type: "gerbera" },
+      { top: "14%", right: "6%", size: 58, type: "tulip" },
+      { top: "42%", left: "2%", size: 55, type: "tulip" },
+      { top: "55%", right: "3%", size: 70, type: "gerbera" },
+      { top: "82%", left: "7%", size: 62, type: "gerbera" },
+      { top: "85%", right: "8%", size: 56, type: "tulip" }
+    ];
+    positions.forEach((p, idx) => {
+      const div = document.createElement("div");
+      div.className = "floating-flower";
+      div.style.width = p.size + "px";
+      div.style.height = p.size + "px";
+      if (p.top) div.style.top = p.top;
+      if (p.left) div.style.left = p.left;
+      if (p.right) div.style.right = p.right;
+      div.style.animationDelay = `${idx * 1.4}s`;
+      div.innerHTML = p.type === "gerbera" ? gerberaSVG("#ff758f") : tulipSVG("#ff4d88");
+      bgContainer.appendChild(div);
+    });
+
+    const adventDays = [
+      {
+        day: 1,
+        type: "photo",
+        tag: "Día 1 • El Inicio 📸",
+        title: "Nuestra Primera Foto Juntos",
+        photo: "fotos_dia1.jpeg",
+        text: "Aquí empezó todo. Desde esta primera foto juntos supe que contigo cada día iba a ser especial. ¡Feliz inicio de nuestro calendario de adviento, mi osaa!"
+      },
+      {
+        day: 2,
+        type: "quote",
+        tag: "Día 2 • Pensamiento 🌼",
+        title: "Como tus flores favoritas",
+        text: "Si pudiera darte una gerbera y un tulipán por cada vez que me sacas una sonrisa, vivirías rodeada de un jardín infinito. Gracias por iluminar mis días."
+      },
+      {
+        day: 3,
+        type: "photo",
+        tag: "Día 3 • Recuerdo Dulce 📸",
+        title: "Tu carita feliz",
+        photo: "fotos_dia3.jpeg",
+        text: "Me encanta verte disfrutar hasta los momentos más sencillos. Esa sonrisa tuya con manguito es de mis cosas favoritas en el mundo."
+      },
+      {
+        day: 4,
+        type: "coupon",
+        tag: "Día 4 • Cupón Especial 🎟️",
+        title: "Vale por tu Antojo Favorito",
+        couponTitle: "VALE POR UN ANTOJO 100% PAGADO",
+        text: "Canjeable en cualquier momento por tus gomitas, postre, papitas o comida favorita sin excusas ni preguntas."
+      },
+      {
+        day: 5,
+        type: "quote",
+        tag: "Día 5 • Para ti 🌷",
+        title: "Mi lugar seguro",
+        text: "No importa qué tan pesado haya sido el día; basta con escucharte, verte o abrazarte para que todo vuelva a estar bien."
+      },
+      {
+        day: 6,
+        type: "photo",
+        tag: "Día 6 • Nosotros 📸",
+        title: "Mi compañera favorita",
+        photo: "fotos_dia6.jpeg",
+        text: "Contigo cualquier salida se vuelve mi plan preferido. Amo tu forma de ser, tus ocurrencias y lo bien que nos la pasamos juntos."
+      },
+      {
+        day: 7,
+        type: "coupon",
+        tag: "Día 7 • Cupón Especial 🎟️",
+        title: "Vale de Cine en Casa",
+        couponTitle: "VALE POR TARDE DE PELIS Y ABRAZOS",
+        text: "Tú eliges las películas o series (sin quejas de mi parte), yo pongo las palomitas, los dulces y todos los apapachos."
+      },
+      {
+        day: 8,
+        type: "photo",
+        tag: "Día 8 • Mi Reina 📸",
+        title: "Estilo único en rosa",
+        photo: "fotos_dia8.jpeg",
+        text: "Nadie tiene tanto estilo como tú con tu cobija rosa y mis lentes. Hasta envuelta como tamalito te ves hermosa."
+      },
+      {
+        day: 9,
+        type: "quote",
+        tag: "Día 9 • Recordatorio 💖",
+        title: "Lo mucho que te admiro",
+        text: "Me encanta lo auténtica, divertida y tierna que eres. Eres la combinación perfecta entre dulzura y locura."
+      },
+      {
+        day: 10,
+        type: "photo",
+        tag: "Día 10 • Nuestras Pláticas 📸",
+        title: "Hasta en videollamada",
+        photo: "fotos_dia10.jpeg",
+        text: "Ni la distancia ni la hora importan cuando se trata de hacernos reír antes de dormir. Amo nuestras llamadas nocturnas."
+      },
+      {
+        day: 11,
+        type: "coupon",
+        tag: "Día 11 • Cupón Especial 🎟️",
+        title: "Vale de Consentimiento",
+        couponTitle: "VALE POR UN MASAJE RELAJANTE",
+        text: "Válido por un masaje en espalda, hombros o pies después de un día cansado, acompañado de muchos besitos."
+      },
+      {
+        day: 12,
+        type: "special12",
+        tag: "Día 12 • ¡FELIZ CUMPLEMES! 💖✨",
+        title: "Desde aquel 12 de Febrero...",
+        photo: "fotos_dia12.jpeg",
+        text: "Hoy celebramos otro mes más desde ese inolvidable 12 de febrero en que te pedí que fueramos novios. Ha sido la mejor decisión de mi vida. Gracias por cada beso, cada risa y por dejarme caminar a tu lado. ¡Te amo muchísimo!"
+      },
+      {
+        day: 13,
+        type: "quote",
+        tag: "Día 13 • Detalle Floral 🌼",
+        title: "Tan única como una Gerbera",
+        text: "Las gerberas simbolizan alegría y pureza, justo lo que trajiste a mi vida desde que llegaste. Nunca dejes de brillar así."
+      },
+      {
+        day: 14,
+        type: "coupon",
+        tag: "Día 14 • Cupón Especial 🎟️",
+        title: "Vale por una Cita Sorpresa",
+        couponTitle: "VALE POR UNA CITA DONDE TÚ MANDAS",
+        text: "Tú decides a dónde vamos, qué comemos y qué hacemos. Hoy el itinerario completo está en tus manos."
+      },
+      {
+        day: 15,
+        type: "photo",
+        tag: "Día 15 • Mi Groserita 📸",
+        title: "Simplemente tú",
+        photo: "fotos_dia15.jpeg",
+        text: "Amo que contigo no hay filtros y puedo ser yo. Me haces reír muchísimo y amo cada faceta tuya."
+      },
+      {
+        day: 16,
+        type: "quote",
+        tag: "Día 16 • Confesión 🌷",
+        title: "Siempre te elegiría",
+        text: "Si volviera a tener la oportunidad de conocerte mil veces, mil veces volvería a elegirte a ti sin dudarlo ni un segundo."
+      },
+      {
+        day: 17,
+        type: "coupon",
+        tag: "Día 17 • Cupón Especial 🎟️",
+        title: "Vale de Besos Infinitos",
+        couponTitle: "VALE POR 100 BESOS Y UN ABRAZO LARGO",
+        text: "Canjeable al instante en cuanto nos veamos. No tiene fecha de caducidad y acumula intereses."
+      },
+      {
+        day: 18,
+        type: "photo",
+        tag: "Día 18 • Celebrando Juntos 📸",
+        title: "Siempre de fiesta contigo",
+        photo: "fotos_dia18.jpeg",
+        text: "Cualquier celebración es mil veces mejor si estás tú a mi lado con esa sonrisa tan bonita."
+      },
+      {
+        day: 19,
+        type: "quote",
+        tag: "Día 19 • Mi Favorita 💖",
+        title: "El color rosa me recuerda a ti",
+        text: "Ahora cada vez que veo algo rosa, un tulipán o una gerbera, automáticamente pienso en ti y me sale una sonrisa."
+      },
+      {
+        day: 20,
+        type: "photo",
+        tag: "Día 20 • Momento Gracioso 📸",
+        title: "Con todo y bigote de gomita",
+        photo: "fotos_dia20.jpeg",
+        text: "Hasta haciendo caras con una gomita te ves preciosa. Qué suerte tengo de tener una novia tan divertida (y mugrosa)."
+      },
+      {
+        day: 21,
+        type: "coupon",
+        tag: "Día 21 • Cupón Especial 🎟️",
+        title: "Vale por un 'Sí a Todo'",
+        couponTitle: "VALE POR UN DÍA DE 'SÍ, MI AMOR'",
+        text: "Válido durante todo un día para pedir favores, antojos, fotos juntos o cualquier capricho bonito."
+      },
+      {
+        day: 22,
+        type: "quote",
+        tag: "Día 22 • Ya casi es Navidad 🎄",
+        title: "Mi mejor regalo",
+        text: "No necesito esperar al 25 para abrir mi mejor regalo, porque te tengo a ti todos los días del año."
+      },
+      {
+        day: 23,
+        type: "photo",
+        tag: "Día 23 • Flores para ti 📸",
+        title: "La flor más bonita eres tú",
+        photo: "fotos_dia23.jpeg",
+        text: "Aunque te llenara de ramos todos los días, ninguna flor se compara con lo hermosa que eres por dentro y por fuera."
+      },
+      {
+        day: 24,
+        type: "quote",
+        tag: "Día 24 • Nochebuena ✨",
+        title: "Víspera de Navidad contigo",
+        text: "Gracias por este año increíble a tu lado. Qué felicidad cerrar diciembre sabiendo que tengo a la mejor novia del mundo. ¡Prepárate para mañana!"
+      }
+    ];
+
+    const grid = document.getElementById("calendarGrid");
+    const openedDays = JSON.parse(localStorage.getItem("openedAdventDays") || "[]");
+
+    // Renderizar días 1 al 24
+    adventDays.forEach((item, index) => {
+      const unlocked = isDayUnlocked(item.day);
+      const card = document.createElement("div");
+      card.className = "day-card";
+      if (item.day === 1) card.classList.add("day-1");
+      if (item.day === 12) card.classList.add("day-12");
+      if (!unlocked) card.classList.add("locked");
+      if (unlocked && openedDays.includes(item.day)) card.classList.add("opened");
+
+      const topIcon = index % 2 === 0 ? gerberaSVG("#ff4d88") : tulipSVG("#ff758f");
+      const bottomIcon = index % 2 === 0 ? tulipSVG("#ff8fa3") : gerberaSVG("#ff758f");
+
+      let subtitleLabel = unlocked ? "Abrir sorpresa" : `🔒 ${item.day} de diciembre`;
+      if (unlocked && item.day === 1) subtitleLabel = "Nuestra 1ª foto";
+      if (unlocked && item.day === 12) subtitleLabel = "12 de Febrero 💖";
+
+      card.innerHTML = `
+        <div class="corner-flower top-right">${topIcon}</div>
+        <div class="day-number">${item.day}</div>
+        <div class="day-label">${subtitleLabel}</div>
+        <div class="corner-flower bottom-left">${bottomIcon}</div>
+      `;
+
+      card.addEventListener("click", () => {
+        if (!isDayUnlocked(item.day)) {
+          openLockedModal(item.day);
+          return;
+        }
+        openDayModal(item, card);
+      });
+
+      grid.appendChild(card);
+    });
+
+    // Renderizar Día 25 (tarjeta del mismo tamaño, bloqueada hasta su día)
+    const unlocked25 = isDayUnlocked(25);
+    const day25Item = {
+      day: 25,
+      type: "special25",
+      tag: "25 de Diciembre • Sorpresa Especial 🎄",
+      title: "¡Ya puedes abrir tu regalo!",
+      text: "Sé que estás acostumbrada a abrir tus regalos el 24, pero este cierre especial es para hoy. Ya puedes destapar tu sorpresa y disfrutar cada detalle tanto como yo disfruto amarte. ¡Feliz Navidad, hermosa! 💕🌼🌷"
+    };
+
+    const day25 = document.createElement("div");
+    day25.className = "day-card day-25";
+    day25.id = "day-25-special";
+    if (!unlocked25) day25.classList.add("locked");
+    if (unlocked25 && openedDays.includes(25)) day25.classList.add("opened");
+
+    day25.innerHTML = `
+      <div class="corner-flower top-right">${gerberaSVG("#ff4d88")}</div>
+      <div class="day-number">25</div>
+      <div class="day-label">${unlocked25 ? "Abrir sorpresa" : "🔒 25 de diciembre"}</div>
+      <div class="corner-flower bottom-left">${tulipSVG("#ff758f")}</div>
+    `;
+
+    day25.addEventListener("click", () => {
+      if (!isDayUnlocked(25)) {
+        openLockedModal(25);
+        return;
+      }
+      openDayModal(day25Item, day25);
+    });
+
+    grid.appendChild(day25);
+
+    // Lógica del Modal
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalContent = document.getElementById("modalContent");
+    const closeModal = document.getElementById("closeModal");
+
+    function openLockedModal(dayNumber) {
+      modalContent.innerHTML = `
+        <span class="modal-tag">🔒 Sorpresa bloqueada</span>
+        <h2 class="modal-title">¡Aún no es ${dayNumber} de diciembre!</h2>
+        <div style="width:64px;height:64px;margin:0 auto 14px;">
+          ${gerberaSVG("#ff758f")}
+        </div>
+        <p class="modal-text">La paciencia también es parte de la magia. Vuelve el <strong>${dayNumber} de diciembre</strong> para descubrir lo que hay detrás de este cuadro. 💕</p>
+      `;
+      modalOverlay.classList.add("active");
+    }
+
+    function openDayModal(item, cardElement) {
+      if (!openedDays.includes(item.day)) {
+        openedDays.push(item.day);
+        localStorage.setItem("openedAdventDays", JSON.stringify(openedDays));
+        cardElement.classList.add("opened");
+      }
+
+      let html = `
+        <span class="modal-tag">${item.tag}</span>
+        <h2 class="modal-title">${item.title}</h2>
+      `;
+
+      if (item.type === "photo" || item.type === "special12") {
+        html += `
+          <img src="${item.photo}" alt="Recuerdo día ${item.day}" class="modal-photo" onerror="this.style.display='none'" />
+          <p class="modal-text">${item.text}</p>
+        `;
+      } else if (item.type === "special25") {
+        html += `
+          <div style="display:flex;justify-content:center;gap:12px;margin-bottom:14px;">
+            <div style="width:44px;height:44px;">${gerberaSVG("#ff4d88")}</div>
+            <div style="width:44px;height:44px;">${tulipSVG("#ff758f")}</div>
+          </div>
+          <p class="modal-text">${item.text}</p>
+        `;
+      } else if (item.type === "coupon") {
+        html += `
+          <div class="coupon-box">
+            <div class="coupon-header">🎟️ CUPÓN OFICIAL DE AMOR 🎟️</div>
+            <div class="coupon-body">${item.couponTitle}</div>
+            <p class="modal-text">${item.text}</p>
+            <div class="coupon-footer" style="margin-top:12px;">✨ Válido por tiempo ilimitado • Exclusivo para ti ✨</div>
+          </div>
+        `;
+      } else {
+        html += `
+          <div style="width:64px;height:64px;margin:0 auto 14px;">
+            ${item.day % 2 === 0 ? gerberaSVG("#ff4d88") : tulipSVG("#ff4d88")}
+          </div>
+          <p class="modal-text">${item.text}</p>
+        `;
+      }
+
+      modalContent.innerHTML = html;
+      modalOverlay.classList.add("active");
+    }
+
+    closeModal.addEventListener("click", () => {
+      modalOverlay.classList.remove("active");
+    });
+
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) {
+        modalOverlay.classList.remove("active");
+      }
+    });
+  </script>
+</body>
+</html>
